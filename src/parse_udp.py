@@ -58,7 +58,8 @@ def parse_file(path):
             tel.append(dict(
                 frame=frame, session_time=stime, recv_time=t,
                 speed_kmh=c[0], throttle=c[1], steer=c[2], brake=c[3],
-                gear=c[5], rpm=c[6], drs=c[7]))
+                gear=c[5], rpm=c[6], drs=c[7],
+                **{f"surf_{w}": c[27 + i] for i, w in enumerate(WHEELS)}))
         elif pid == 2:
             l = LAP.unpack_from(d, 29 + player * LAP.size)
             lap.append(dict(
