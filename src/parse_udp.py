@@ -1,13 +1,3 @@
-"""Parse a raw UDP log (data/raw/*.bin) into one table for the player's car.
-
-Binary layouts follow "F1 25 2026 Season Pack Telemetry Output Structures".
-Packet sizes were checked against the spec and your log:
-motion 1325, lap data 1399, car telemetry 1448, motion ex 273.
-
-Usage (from the project root):
-    python src/parse_udp.py data/raw/session_001.bin
-Writes data/processed/session_001.csv
-"""
 import struct
 import sys
 from pathlib import Path
@@ -15,11 +5,11 @@ from pathlib import Path
 import pandas as pd
 
 N_CARS = 24
-HEADER = struct.Struct("<HBBBBBQfIIBB")                  # 29 bytes
-CAR_MOTION = struct.Struct("<6f9h3f")                    # 54 bytes per car
-CAR_TEL = struct.Struct("<HfffBbHBBH4H4B4BB4f4B")        # 59 bytes per car
-LAP = struct.Struct("<II" + "HB" * 4 + "fff" + "15B" + "HH" + "B" + "f" + "B")  # 57 bytes per car
-MOTION_EX = struct.Struct("<61f")                        # 244 bytes after the header
+HEADER = struct.Struct("<HBBBBBQfIIBB")                  
+CAR_MOTION = struct.Struct("<6f9h3f")                    
+CAR_TEL = struct.Struct("<HfffBbHBBH4H4B4BB4f4B")        
+LAP = struct.Struct("<II" + "HB" * 4 + "fff" + "15B" + "HH" + "B" + "f" + "B")  
+MOTION_EX = struct.Struct("<61f")                        
 
 assert HEADER.size == 29
 assert 29 + N_CARS * CAR_MOTION.size == 1325
@@ -27,20 +17,20 @@ assert 29 + N_CARS * LAP.size + 2 == 1399
 assert 29 + N_CARS * CAR_TEL.size + 3 == 1448
 assert 29 + MOTION_EX.size == 273
 
-PACKET_SIZES = {0: 1325, 2: 1399, 6: 1448, 13: 273}      # packet id -> total bytes
-WHEELS = ["rl", "rr", "fl", "fr"]                        # order used by the game
+PACKET_SIZES = {0: 1325, 2: 1399, 6: 1448, 13: 273}      
+WHEELS = ["rl", "rr", "fl", "fr"]                        
 
 
 def read_records(path):
     """Yield (receive_time, packet_bytes) from the log written by udp_logger.py."""
     with open(path, "rb") as f:
         while True:
-            meta = f.read(10)                            # 8 bytes time + 2 bytes length
+            meta = f.read(10)                            
             if len(meta) < 10:
                 return
             t, n = struct.unpack("<dH", meta)
             data = f.read(n)
-            if len(data) < n:                            # cut-off last packet
+            if len(data) < n:                            
                 return
             yield t, data
 
@@ -54,7 +44,7 @@ def parse_file(path):
         pid, player = h[5], h[10]
         if PACKET_SIZES.get(pid) != len(d) or player >= N_CARS:
             continue
-        frame, stime = h[9], h[7]                        # overall frame id, session time
+        frame, stime = h[9], h[7]                        
 
         if pid == 0:
             m = CAR_MOTION.unpack_from(d, 29 + player * CAR_MOTION.size)
