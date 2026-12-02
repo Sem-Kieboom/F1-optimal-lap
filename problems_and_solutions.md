@@ -30,5 +30,25 @@ A log of problems I ran into, how I solved them, and what else could work.
 ### 6. FastF1, TUMFTM and the game use different coordinate systems
 - **Cause:** All three use local metres with their own origin, rotation and sometimes mirroring.
 - **Solution:** Search the rotation and mirroring that minimise the mean distance to the driven line, refine the shift with nearest neighbour matching, and check the remaining distance (a few metres means a good fit).
-- **Alternatives:** Procrustes or ICP alignment, or matching three manually chosen points (start line and two corners).
+- **Alternatives:** Matching three manually chosen points (start line and two corners).
 
+### 7. Right edge lap collapses to a few metres (lap distance glitch)
+- **Symptom:** The track width came out between 60 and 700 m, and the right edge moved only 55 m in a whole lap.
+- **First idea (wrong):** the game scales the track up. The left edge was 4241 m long (official length is 4309 m), so the scale was right.
+- **Cause:** At the start of the right lap the lap distance counter kept an old, high value for a longer stretch.
+- **Solution:** keep only the longest non decreasing run of `lap_distance`, and compare the path length of each edge with the lap distance. The script warns when an edge is far too short.
+- **Alternatives:** Build my own distance by integrating speed, or match the left and right laps by nearest point instead of by lap distance.
+
+### 8. The track appears mirrored
+- **Cause:** The game uses a left handed coordinate system, so a plot shows a mirror image. The lap ran clockwise in the plot, while Interlagos is driven anti clockwise.
+- **Solution:** Check whether the left edge lap lies to the left of the right edge lap. If not, flip z. The result is saved as `z_flipped` and reused by the surface map. After the flip, a positive curvature means a left turn.
+- **Alternatives:** Flip x instead, or only mirror the plot. Mirroring only the plot would still turn left corners into right corners in the animation and the simulator.
+
+### 9. The surface type per wheel was not in the parsed data
+- **Cause:** The parser skipped the last four bytes of each car record in the telemetry packet.
+- **Solution:** add `surf_rl`, `surf_rr`, `surf_fl` and `surf_fr` and reparse the .bin files. This meant i didnt have to drive new laps to get the data needed.
+
+### 10. Adding the surface to the final track table
+- **Problem:** The surface is only known in a strip next to the line, and not every point has measurements.
+- **Solution:** `make_final_track.py` adds `kerb_*`, `grass_*` and `surf_known_*` columns per side. Only wheel measurements at or beyond the edge count, so wheels on the track do not create kerbs that are not there.
+- **Alternatives:** Leave the surface out, but this makes it so its less accurate.
