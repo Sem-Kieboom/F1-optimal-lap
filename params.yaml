@@ -1,0 +1,13 @@
+# Voertuigparameters voor de baseline en de simulator.
+# LET OP: dit zijn TIJDELIJKE schattingen (grofweg een F1-auto). Vervang ze door waarden uit je gamerondes.
+# Gebruik alleen SI-eenheden (kg, W, m, s).
+
+mass_kg: 800            # massa incl. coureur (schatting)
+power_w: 700000         # effectief vermogen aan de wielen (schatting)
+rho: 1.2                # luchtdichtheid (kg/m3)
+cd_a: 1.4               # luchtweerstand: Cd * frontaal oppervlak (m2), bepaalt o.a. de topsnelheid
+cl_a: 4.0               # neerwaartse kracht: Cl * oppervlak (m2); gaat mee met snelheid^2
+mu_lat: 1.8             # grip zijwaarts
+mu_brake: 1.5           # grip bij remmen (in je eerste gameronde zag je ongeveer -4 g)
+mu_accel: 1.5           # grip bij accelereren (tractie); in je gameronde ruim onder 1,5 g
+curvature_smooth_m: 6   # gladstrijken van de kromming langs de baan (m); minder = scherpere hoeken

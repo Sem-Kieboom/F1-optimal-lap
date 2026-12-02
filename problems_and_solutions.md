@@ -52,3 +52,19 @@ A log of problems I ran into, how I solved them, and what else could work.
 - **Problem:** The surface is only known in a strip next to the line, and not every point has measurements.
 - **Solution:** `make_final_track.py` adds `kerb_*`, `grass_*` and `surf_known_*` columns per side. Only wheel measurements at or beyond the edge count, so wheels on the track do not create kerbs that are not there.
 - **Alternatives:** Leave the surface out, but this makes it so its less accurate.
+
+### 11. No dry 2026 reference lap for the baseline comparison
+- **Problem:** I wanted to compare the baseline with the fastest 2026 lap, but the 2026 São Paulo qualifying was wet (pole 1:27.470) and the race had mixed conditions. A wet lap or a lap on intermediates says nothing about a dry grip baseline.
+- **Solution:** Use the fastest dry lap of the 2026 weekend instead: Antonelli in FP2 (1:10.763, dry). The loader filters on slick compounds, no pit in/out lap and green flag track status, and has a `--driver` and `--session` option to pick the lap.
+- **Alternatives:** 2025 dry qualifying (pole 1:09.5), but that is a different car generation. Or the fastest dry race lap of 2026, which carries more fuel and tyre wear so its also not really accurate.
+
+### 12. Baseline and real lap are not comparable in absolute time
+- **Problem:** The baseline lap time will not match the real lap, even when the animation looks right.
+- **Cause:** The baseline uses placeholder parameters, follows the centre line instead of a racing line, and models a point mass with constant grip. The real lap comes from a different car, with its own fuel load, tyres and track conditions. FastF1 data is also inaccurate (about 4 Hz, 2–3 m position noise, boolean brake).
+- **Solution:** Compare the shape of the profile (braking points, corner speeds, where time is lost) and not the exact lap time. Replace the placeholder parameters with values estimated from my own game laps. The racing line is a possible improvement later.
+- **Alternatives:** Tune the parameters to match the real lap time.
+
+### 27. Second car falls out of view in the comparison animation
+- **Problem:** The camera followed the real car with a fixed zoom, so the baseline car left the frame as soon as the gap was more than about a second.
+- **Solution:** The camera is centred between both cars and the zoom adapts to the distance between them (`window` as minimum, `window_max` as maximum).
+- **Alternatives:** A larger fixed `window` (cars become tiny), or a split screen with one camera per car.
