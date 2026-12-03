@@ -2,5 +2,7 @@
 cache/
 __pycache__/
 *.pyc
+data/raw/
+data/external/
+data/processed/track_surface.csv
 .ipynb_checkpoints/
-data/raw/*.bin 
